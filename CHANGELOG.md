@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 — 2026-12-12
+
+- Show Korean descriptions for the eight annotation colors on hover or keyboard focus. Screen readers can announce the color and its purpose.
+
 ## 0.1.5 — 2026-10-20
 
 - Publish through Zotero-Flow with HTTPS automatic-update metadata and release checksums.

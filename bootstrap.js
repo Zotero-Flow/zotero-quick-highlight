@@ -1,3 +1,14 @@
+const colorPurposes = new Map([
+  ["#ffd400", "핵심 주장·요약"],
+  ["#ff6666", "한계점 또는 이슈"],
+  ["#5fb236", "방법·실험 설정"],
+  ["#2ea8e5", "결과·수치"],
+  ["#a28ae5", "정의·핵심 개념"],
+  ["#e56eee", "인용할 문장"],
+  ["#f19837", "질문·후속 확인"],
+  ["#aaaaaa", "배경·참고"],
+]);
+
 var QuickHighlight = {
   id: "quick-highlight@local.kyh",
   styles: new Set(),
@@ -109,9 +120,12 @@ var QuickHighlight = {
         button.type = "button";
         button.className = "qh-color";
         button.setAttribute("role", "menuitem");
-        button.setAttribute("aria-label", `${label}: ${native.title}`);
+        const color = colorOf(native);
+        const purpose = colorPurposes.get(color?.toLowerCase());
+        button.dataset.tooltip = purpose ? `${native.title} · ${purpose}` : native.title;
+        button.setAttribute("aria-label", `${label}: ${button.dataset.tooltip}`);
         const swatch = doc.createElement("span");
-        swatch.style.backgroundColor = native.querySelector("[fill]:not([fill='none'])")?.getAttribute("fill");
+        swatch.style.backgroundColor = color;
         button.append(swatch);
         button.addEventListener("click", () => applyColor(index));
         palette.append(button);
@@ -178,6 +192,21 @@ var QuickHighlight = {
 .qh-color { display: grid; place-items: center; width: 30px; height: 30px; padding: 4px; border: 0; background: transparent; border-radius: 5px; cursor: pointer; }
 .qh-color > span { width: 19px; height: 19px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002; }
 .qh-color:hover, .qh-color:focus-visible { outline: 2px solid #3478e5; outline-offset: -2px; }
+.qh-color:hover::after, .qh-palette:not(:has(.qh-color:hover)) .qh-color:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border: 1px solid #8885;
+  border-radius: 5px;
+  background: Canvas;
+  color: CanvasText;
+  font: 13px/1.4 -apple-system, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 `,
 
   stop() {
